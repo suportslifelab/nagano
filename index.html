@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>長野アンビシャス：インタラクティブ戦略ロードマップ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm & Inviting -->
+    <!-- Application Structure Plan: A single-page, vertical scrolling application designed as an interactive timeline. Each of the four strategic steps from the report is a distinct section, visually connected by a central line. This narrative, journey-like structure was chosen because it's the most intuitive way for users to understand a time-based strategic plan, making the progression of goals and KPIs feel tangible and logical. User interaction is focused on exploring data visualizations within each step. -->
+    <!-- Visualization & Content Choices: 
+        Step 1 Revenue Mix -> Goal: Inform -> Viz: Donut Chart -> Justification: Clearly shows part-to-whole for fee vs. non-fee revenue -> Library: Chart.js.
+        Step 2 Revenue Mix -> Goal: Compare -> Viz: Stacked Bar Chart -> Justification: Compares the changing revenue structure between Step 1 and Step 2 goals effectively -> Library: Chart.js.
+        Step 3 Member Growth -> Goal: Change -> Viz: Dual-Axis Line Chart -> Justification: Shows the correlation between member growth and sustained high satisfaction over time, a key strategic goal -> Library: Chart.js.
+        Step 4 Qualitative Goals -> Goal: Organize -> Viz: Styled HTML Icon Section -> Justification: Provides a clean, symbolic summary of the final vision's abstract concepts.
+        Other KPIs -> Goal: Inform -> Viz: "Big Number" display -> Justification: Simple and high-impact for key statistics.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #F5F5DC; 
+            color: #8B4513;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background-color: #D2B48C;
+            z-index: 0;
+        }
+        .timeline-item {
+            position: relative;
+            z-index: 1;
+        }
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            top: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #A0522D;
+            border: 4px solid #F5F5DC;
+        }
+        .card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border: 1px solid #D2B48C;
+        }
+        .kpi-stat {
+             color: #A0522D;
+        }
+        .loading-animation {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #A0522D;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto px-4 py-8 md:py-16">
+        <header class="text-center mb-16">
+            <h1 class="text-4xl md:text-6xl font-bold text-[#8B4513]">長野アンビシャス</h1>
+            <h2 class="text-2xl md:text-3xl font-bold text-[#A0522D] mt-2">インタラクティブ戦略ロードマップ</h2>
+            <p class="mt-4 text-lg max-w-3xl mx-auto">「三世代が時間を忘れて夢中になれる場所」というビジョン達成に向けた、15年間の成長の軌跡をたどります。</p>
+        </header>
+
+        <div class="relative timeline max-w-5xl mx-auto">
+            
+            <section class="mb-16 timeline-item">
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div class="md:pr-8">
+                        <h3 class="text-3xl font-bold">ステップ1：基盤構築 <span class="text-xl text-[#A0522D]">(1〜3年後)</span></h3>
+                        <p class="mt-4 text-lg">持続可能なクラブ運営の礎を築くため、財務の透明化、組織体制の確立、そして指導メソッドのブランド化に注力します。ここでの改革が、未来の飛躍に向けた強固な土台となります。</p>
+                        <div class="mt-6 space-y-4">
+                            <div class="card p-4">
+                                <h4 class="font-bold">主なアクションプラン</h4>
+                                <ul class="list-disc list-inside mt-2 space-y-1">
+                                    <li>外部監査による財務分析とコスト構造の最適化</li>
+                                    <li>スポンサーシップ等、会費以外の収益源の開拓</li>
+                                    <li>各部門の責任者任命とKPI設定による組織の明確化</li>
+                                    <li>指導メソッド「アンビシャス・ウェイ」の体系化と発信</li>
+                                </ul>
+                                <button class="mt-4 w-full bg-[#A0522D] text-white px-4 py-2 rounded-md shadow-md hover:bg-[#8B4513] transition-colors" onclick="getStrategicIdeas('ステップ1', '財務の透明化と改善、組織体制の確立、サッカーのブランド化。具体的には外部監査、コスト削減、スポンサー開拓、部門責任者明確化、指導メソッド体系化。')">✨アクションプラン詳細化</button>
+                                <div id="ideas-step-1" class="mt-4"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="card p-6">
+                            <h4 class="font-bold text-center">期待される成果：財務健全化</h4>
+                            <div class="chart-container">
+                                <canvas id="revenueStep1Chart"></canvas>
+                            </div>
+                            <p class="text-sm text-center mt-2">会費依存体質から脱却し、収益構造の安定化を図ります。無駄なコストは10-15%削減を目指します。</p>
+                        </div>
+                        <div class="card p-6 text-center">
+                             <h4 class="font-bold">期待される成果：ブランド成長</h4>
+                            <p class="text-4xl font-bold kpi-stat mt-2">10-15%</p>
+                            <p>新規入会者数の年間成長率</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="mb-16 timeline-item">
+                 <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div class="space-y-6 md:order-last">
+                        <div class="card p-6">
+                            <h4 class="font-bold text-center">期待される成果：収益の多様化</h4>
+                            <div class="chart-container">
+                                <canvas id="revenueStep2Chart"></canvas>
+                            </div>
+                            <p class="text-sm text-center mt-2">サッカースクールと農業部門を黒字化し、経営の安定性をさらに高めます。</p>
+                        </div>
+                         <div class="card p-6 text-center">
+                             <h4 class="font-bold">期待される成果：人材育成</h4>
+                             <div class="flex justify-around mt-2">
+                                 <div>
+                                    <p class="text-4xl font-bold kpi-stat">3<span class="text-2xl">名</span></p>
+                                    <p>新正規コーチ登用</p>
+                                 </div>
+                                 <div>
+                                    <p class="text-4xl font-bold kpi-stat">1-2<span class="text-2xl">名</span></p>
+                                    <p>次世代リーダー育成</p>
+                                 </div>
+                             </div>
+                        </div>
+                        <button class="mt-4 w-full bg-[#A0522D] text-white px-4 py-2 rounded-md shadow-md hover:bg-[#8B4513] transition-colors" onclick="getStrategicIdeas('ステップ2', '収益の多様化、次世代リーダー育成の開始、地域貢献の強化。具体的にはサッカースクールと農業部門の黒字化、定期イベント開催、リーダー育成プログラム着手、企業連携強化。')">✨アクションプラン詳細化</button>
+                        <div id="ideas-step-2" class="mt-4"></div>
+                    </div>
+                     <div class="md:pl-8 md:text-right">
+                        <h3 class="text-3xl font-bold">ステップ2：事業拡大と人材育成 <span class="text-xl text-[#A0522D]">(3〜5年後)</span></h3>
+                        <p class="mt-4 text-lg">安定した基盤の上に、収益源の多角化とクラブの未来を担う人材育成を推進します。地域社会との連携を深め、クラブの存在価値を高める重要なフェーズです。</p>
+                        <div class="mt-6 space-y-4">
+                            <div class="card p-4 text-left">
+                                <h4 class="font-bold">主なアクションプラン</h4>
+                                <ul class="list-disc list-inside mt-2 space-y-1">
+                                    <li>サッカースクールの拠点拡大と農業部門の黒字化</li>
+                                    <li>次世代リーダー候補の選出と育成プログラムの開始</li>
+                                    <li>地元企業との連携による地域貢献イベントの開催</li>
+                                    <li>収益の一部を寄付する「アンビシャス・ファンド」設立</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="mb-16 timeline-item">
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div class="md:pr-8">
+                        <h3 class="text-3xl font-bold">ステップ3：成長の加速 <span class="text-xl text-[#A0522D]">(5〜10年後)</span></h3>
+                        <p class="mt-4 text-lg">各部門が自律的に運営される体制を確立し、クラブ全体の成長を加速させます。強固な財務基盤を背景に、会員数と指導品質の両面で、地域No.1を目指します。</p>
+                        <div class="mt-6 space-y-4">
+                             <div class="card p-4">
+                                <h4 class="font-bold">主なアクションプラン</h4>
+                                <ul class="list-disc list-inside mt-2 space-y-1">
+                                    <li>各部門リーダーへの予算策定・管理権限の委譲</li>
+                                    <li>利益率の高い新規事業（加工食品、海外研修等）の創出</li>
+                                    <li>会員数増加と連動したコーチ採用・品質維持基準の設定</li>
+                                    <li>年2回の保護者満足度調査と指導品質へのフィードバック</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="card p-6">
+                            <h4 class="font-bold text-center">期待される成果：会員数と満足度の両立</h4>
+                            <div class="chart-container">
+                                <canvas id="memberGrowthChart"></canvas>
+                            </div>
+                            <p class="text-sm text-center mt-2">質の高い指導を維持しながら、着実な会員数の増加を目指します。</p>
+                        </div>
+                        <div class="card p-6 text-center">
+                             <h4 class="font-bold">期待される成果：強固な財務基盤</h4>
+                            <p class="text-4xl font-bold kpi-stat mt-2">1,000<span class="text-2xl">万円以上</span></p>
+                            <p>10年間での目標資本準備金</p>
+                        </div>
+                        <button class="mt-4 w-full bg-[#A0522D] text-white px-4 py-2 rounded-md shadow-md hover:bg-[#8B4513] transition-colors" onclick="getStrategicIdeas('ステップ3', '組織の自立、強固な財務基盤の確立、会員数とコーチングの質の向上。具体的には部門リーダーへの権限委譲、新規事業投資、会員数増加とコーチ採用・品質維持基準の連動。')">✨アクションプラン詳細化</button>
+                        <div id="ideas-step-3" class="mt-4"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="timeline-item">
+                 <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div class="space-y-6 md:order-last">
+                        <div class="card p-6 text-center">
+                             <h4 class="font-bold">期待される成果：コミュニティ形成</h4>
+                             <p class="text-4xl font-bold kpi-stat mt-2">3,000<span class="text-2xl">人超</span></p>
+                             <p>年間イベント参加者数</p>
+                        </div>
+                        <div class="card p-6">
+                             <h4 class="font-bold text-center">ビジョンの具現化</h4>
+                             <div class="flex justify-around items-center text-center p-4">
+                                <div class="text-center">
+                                    <p class="text-4xl">📈</p><p class="text-sm mt-1">経営安定</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-4xl">🏡</p><p class="text-sm mt-1">地域拠点</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-4xl">🌟</p><p class="text-sm mt-1">社会的影響</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="mt-4 w-full bg-[#A0522D] text-white px-4 py-2 rounded-md shadow-md hover:bg-[#8B4513] transition-colors" onclick="getStrategicIdeas('ステップ4', '経営の安定、多世代が集うコミュニティの形成、社会的影響力の拡大。具体的には財務・人材・ブランドの安定、サッカーを通じた地域コミュニティへの深い根ざし、地域社会にポジティブな影響を与える存在となること。')">✨アクションプラン詳細化</button>
+                        <div id="ideas-step-4" class="mt-4"></div>
+                    </div>
+                     <div class="md:pl-8 md:text-right">
+                        <h3 class="text-3xl font-bold">ステップ4：ビジョン達成 <span class="text-xl text-[#A0522D]">(10〜15年後)</span></h3>
+                        <p class="mt-4 text-lg">財務、人材、ブランドの全てが安定し、クラブは単なるサッカー組織から、多世代が集い交流する地域社会の中核へと昇華します。私たちの活動が、地域にポジティブな影響を与え続ける未来を実現します。</p>
+                         <div class="mt-6 space-y-4">
+                             <div class="card p-4 text-left">
+                                <h4 class="font-bold">主なアクションプラン</h4>
+                                <ul class="list-disc list-inside mt-2 space-y-1">
+                                    <li>シニア向け健康プログラム等の常設による世代間交流促進</li>
+                                    <li>クラブ施設の地域住民への開放</li>
+                                    <li>地域学校と連携した食育プログラムの実施</li>
+                                    <li>OB・OGが地域で活躍するロールモデルとなるエコシステムの完成</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+    
+    <script>
+        const tooltipTitleCallback = {
+            plugins: {
+                tooltip: {
+                    callbacks: {
+                        title: function(tooltipItems) {
+                            const item = tooltipItems[0];
+                            let label = item.chart.data.labels[item.dataIndex];
+                            if (Array.isArray(label)) {
+                              return label.join(' ');
+                            } else {
+                              return label;
+                            }
+                        }
+                    }
+                }
+            }
+        };
+
+        const chartColors = {
+            primary: '#A0522D', 
+            secondary: '#D2B48C',
+            accent: '#8B4513',
+            text: '#8B4513'
+        };
+
+        const processLabels = (labels) => {
+            const maxLength = 16;
+            return labels.map(label => {
+                if (label.length <= maxLength) { return label; }
+                const words = label.split(' ');
+                let newLabel = []; let line = '';
+                words.forEach(word => {
+                    if ((line + word).length > maxLength) {
+                        newLabel.push(line.trim());
+                        line = '';
+                    }
+                    line += word + ' ';
+                });
+                newLabel.push(line.trim());
+                return newLabel;
+            });
+        };
+
+        new Chart(document.getElementById('revenueStep1Chart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['会費', '会費以外の収益 (目標)'],
+                datasets: [{
+                    data: [93.5, 6.5],
+                    backgroundColor: [chartColors.secondary, chartColors.primary],
+                    borderColor: 'white',
+                    borderWidth: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: { ...tooltipTitleCallback.plugins,
+                    legend: { position: 'bottom' },
+                    title: { display: true, text: '目標収益比率 (1-3年後)', color: chartColors.text }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('revenueStep2Chart'), {
+            type: 'bar',
+            data: {
+                labels: ['会費以外の収益比率 (%)'],
+                datasets: [
+                    { label: '現状', data: [0], backgroundColor: '#E5E7EB' },
+                    { label: 'ステップ1目標', data: [6.5], backgroundColor: chartColors.secondary },
+                    { label: 'ステップ2目標', data: [22.5], backgroundColor: chartColors.primary }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { ticks: { color: chartColors.text }, grid: { display: false } },
+                    y: { max: 30, ticks: { color: chartColors.text }, grid: { color: '#E5E7EB' } }
+                },
+                plugins: { ...tooltipTitleCallback.plugins,
+                    legend: { position: 'bottom' },
+                    title: { display: true, text: '会費以外の収益比率の成長 (3-5年後)', color: chartColors.text }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('memberGrowthChart'), {
+            type: 'line',
+            data: {
+                labels: ['5年後', '6年後', '7年後', '8年後', '9年後', '10年後'],
+                datasets: [{
+                    label: '会員数 (人)',
+                    data: [400, 480, 560, 640, 720, 800],
+                    borderColor: chartColors.primary,
+                    backgroundColor: 'rgba(160, 82, 45, 0.2)',
+                    fill: true,
+                    yAxisID: 'y',
+                    tension: 0.4
+                }, {
+                    label: '保護者満足度 (%)',
+                    data: [90, 90, 91, 91, 92, 92],
+                    borderColor: chartColors.secondary,
+                    yAxisID: 'y1',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: { type: 'linear', display: true, position: 'left', title: { display: true, text: '会員数' }, ticks: { color: chartColors.text } },
+                    y1: { type: 'linear', display: true, position: 'right', min: 80, max: 100, grid: { drawOnChartArea: false }, title: { display: true, text: '満足度 (%)' }, ticks: { color: chartColors.text } }
+                },
+                 plugins: { ...tooltipTitleCallback.plugins,
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+        async function getStrategicIdeas(step, actionPlan) {
+            const outputId = `ideas-${step.split('年')[0].toLowerCase()}`;
+            const outputDiv = document.getElementById(outputId);
+            const button = event.target;
+            button.disabled = true;
+            outputDiv.innerHTML = `<div class="flex items-center justify-center mt-4"><div class="loading-animation"></div><span class="ml-2">アイデア生成中...</span></div>`;
+
+            const prompt = `あなたは経営コンサルティングファームのマネージングディレクターです。サッカークラブの現場スタッフは高卒で社会人経験も乏しいコーチばかりです。以下の戦略ロードマップの目標とアクションプランに基づいて、彼らがすぐに取り組めるような、具体的で実行可能なステップを5つ、箇条書きで提案してください。
+            ---
+            戦略ロードマップ：${step}
+            目標とアクションプラン：${actionPlan}
+            ---
+            箇条書きのリスト形式で、日本語で簡潔に回答してください。`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    tools: [{ "google_search": {} }],
+                    systemInstruction: {
+                        parts: [{ text: "You are a professional strategic consultant. Based on the provided context, generate actionable, step-by-step plans in Japanese, suitable for a team with limited business experience." }]
+                    },
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (text) {
+                    outputDiv.innerHTML = `<div class="card p-4 mt-4 bg-gray-50"><p class="font-bold mb-2">💡具体的な実行アイデア</p>${text.replace(/\n/g, '<br>')}</div>`;
+                } else {
+                    outputDiv.innerHTML = `<div class="card p-4 mt-4 bg-red-50 text-red-800">アイデアの生成に失敗しました。時間をおいて再度お試しください。</div>`;
+                }
+
+            } catch (error) {
+                console.error(error);
+                outputDiv.innerHTML = `<div class="card p-4 mt-4 bg-red-50 text-red-800">アイデアの生成中にエラーが発生しました。</div>`;
+            } finally {
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
